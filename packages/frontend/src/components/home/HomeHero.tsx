@@ -32,7 +32,8 @@ export function HomeHero({ locale }: { locale: string }) {
         <div className="max-w-3xl">
           <Eyebrow className="text-white/90">{dict.heroEyebrow}</Eyebrow>
           <PageTitle className="mt-4 text-4xl leading-tight text-white md:text-5xl lg:text-6xl">{dict.heroTitle}</PageTitle>
-          <p className="mt-6 max-w-2xl text-base text-white/90 md:text-lg">{dict.heroDescription}</p>
+          <p className="mt-4 max-w-2xl text-xl font-medium text-white md:text-2xl">{dict.heroSubtitle}</p>
+          <p className="mt-4 max-w-2xl text-base text-white/90 md:text-lg">{dict.heroDescription}</p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href={localizedPath(locale, "properties")} className={buttonClasses({ variant: "inverse", size: "lg" })}>

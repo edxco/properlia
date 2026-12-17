@@ -4,6 +4,11 @@ All notable changes to the code shared by frontend, dashboard and links. Newest 
 
 ## [Unreleased]
 
+### 2026-12-17
+
+#### Changed
+- Home copy in Spanish and English: new SEO title, description, H1 and a text block for "inmobiliaria en Puebla".
+
 ### 2026-11-17
 
 #### Changed
