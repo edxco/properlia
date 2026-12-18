@@ -9,6 +9,11 @@ All notable changes to the code shared by frontend, dashboard and links. Newest 
 #### Changed
 - Home copy in Spanish and English: new SEO title, description, H1 and a text block for "inmobiliaria en Puebla".
 
+### 2026-11-23
+
+#### Added
+- Added the "Loading image" message (es/en) used by the property gallery lightbox.
+
 ### 2026-11-17
 
 #### Changed

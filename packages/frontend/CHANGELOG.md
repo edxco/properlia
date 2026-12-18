@@ -13,6 +13,19 @@ All notable changes to the public website. Newest first. Format: [Keep a Changel
 - Old property URLs (`/es/properties/<id>`, `/en/properties/<city>/<id>` and the long legacy form) now 301 to the current property page; if the property no longer exists they 301 to its municipality listing or the general listing.
 - Spanish redirects from legacy property and filter URLs no longer produce a broken `/es/properties/opiedades/...` destination.
 
+### 2026-11-26
+
+#### Fixed
+- Sharing a property link (WhatsApp, Facebook…) now shows the property title, price and cover photo instead of the generic home preview.
+
+### 2026-11-23
+
+#### Changed
+- Property photos are now served as WebP only and cached for 30 days, which cuts first-load time.
+
+#### Fixed
+- Gallery lightbox now shows a loading spinner, preloads the adjacent photos and keeps the image in sync with the counter.
+
 ### 2026-11-17
 
 #### Changed
