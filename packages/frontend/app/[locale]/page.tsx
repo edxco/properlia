@@ -4,6 +4,7 @@ import { HomeFeatured } from "@/src/components/home/HomeFeatured";
 import { HomeHero } from "@/src/components/home/HomeHero";
 import { HomeInsights } from "@/src/components/home/HomeInsights";
 import { HomeReviews } from "@/src/components/home/HomeReviews";
+import { HomeSeoIntro } from "@/src/components/home/HomeSeoIntro";
 import { HomeServices } from "@/src/components/home/HomeServices";
 import { HomeTypes } from "@/src/components/home/HomeTypes";
 import { HomeZones } from "@/src/components/home/HomeZones";
@@ -21,6 +22,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <HomeServices locale={locale} />
       <HomeZones locale={locale} />
       <HomeAbout locale={locale} />
+      <HomeSeoIntro locale={locale} />
       <HomeReviews locale={locale} />
       <HomeInsights locale={locale} />
       <HomeCta locale={locale} />

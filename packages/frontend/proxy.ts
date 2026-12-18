@@ -12,7 +12,7 @@ import {
   type Locale,
 } from "@properlia/shared/lib/routes";
 import { parsePropertyCode, propertyPathFromSlug } from "@properlia/shared/lib/slugify";
-import { findCity, findState, getPathIndex } from "@/src/lib/pathIndex";
+import { findCity, findCityBySlug, findState, getPathIndex } from "@/src/lib/pathIndex";
 
 // Public URLs are localized and Spanish lives at the root (/propiedades, /contacto; English
 // under /en/properties…) while app/[locale]/ keeps one folder per page. This proxy:
@@ -21,6 +21,7 @@ import { findCity, findState, getPathIndex } from "@/src/lib/pathIndex";
 //  - rewrites public localized URLs to the internal app/[locale]/ folders.
 // resolve() works with locale-prefixed paths; toPublicPath() drops the Spanish prefix.
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LEGACY_GEO_PARAMS = new Set(["state_id", "city_id", "type", "page"]);
 
 interface Resolution {
@@ -33,6 +34,10 @@ interface Resolution {
 
 const toPublicPath = (locale: Locale, path: string): string =>
   locale === DEFAULT_LOCALE ? path.slice(`/${locale}`.length) || "/" : path;
+
+/** Public path (Spanish unprefixed) => locale-prefixed path expected by Resolution.publicPath. */
+const withLocaleSegment = (locale: Locale, publicPath: string): string =>
+  locale === DEFAULT_LOCALE ? `/${locale}${publicPath === "/" ? "" : publicPath}` : publicPath;
 
 const unchanged = (locale: Locale, rest: string[]): Resolution => ({
   publicPath: `/${[locale, ...rest].join("/")}`,
@@ -55,7 +60,7 @@ async function resolveLegacyGeoQuery(locale: Locale, params: URLSearchParams): P
 
   const page = Number(params.get("page"));
   return {
-    publicPath: geoPath(locale, state, city, operation),
+    publicPath: withLocaleSegment(locale, geoPath(locale, state, city, operation)),
     search: Number.isInteger(page) && page > 1 ? `?page=${page}` : "",
   };
 }
@@ -72,19 +77,26 @@ async function resolveProperties(locale: Locale, rest: string[], params: URLSear
   }
 
   // Detail: /{title-slug}-{code}; the slug follows the current title
-  if (rest.length === 2) {
+  if (rest.length === 2 && !UUID_PATTERN.test(rest[1])) {
     const code = parsePropertyCode(rest[1]);
     const entry = code ? (await getPathIndex())?.propertiesByCode.get(code) : undefined;
     const slug = entry ? (locale === "en" ? entry.slug_en : entry.slug_es) : rest[1];
     return { publicPath: `${publicBase}/${slug}`, internalPath: `${internalBase}/${slug}` };
   }
 
-  // Legacy detail: /properties/{state}/{city}/{uuid}/{slug}
-  if (rest.length === 5) {
-    const entry = (await getPathIndex())?.propertiesById.get(rest[3]);
+  // Legacy detail: /properties/{uuid} and /properties/{state}[/{city}]/{uuid}[/{slug}]
+  const legacyId = rest.slice(1).find((segment) => UUID_PATTERN.test(segment));
+  if (legacyId) {
+    const index = await getPathIndex();
+    if (!index) return unchanged(locale, rest);
+    const entry = index.propertiesById.get(legacyId);
     if (entry) {
-      return { publicPath: propertyPathFromSlug(locale, locale === "en" ? entry.slug_en : entry.slug_es) };
+      return { publicPath: withLocaleSegment(locale, propertyPathFromSlug(locale, locale === "en" ? entry.slug_en : entry.slug_es)) };
     }
+    // Property no longer exists: municipality listing when the URL names one, else the general listing.
+    const city = rest.slice(1).reverse().map((segment) => findCityBySlug(index, segment)).find(Boolean);
+    const state = city && index.statesById.get(city.state_id);
+    return { publicPath: city && state ? withLocaleSegment(locale, geoPath(locale, state, city)) : publicBase };
   }
 
   return unchanged(locale, rest);

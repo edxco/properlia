@@ -4,6 +4,15 @@ All notable changes to the public website. Newest first. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### 2026-12-17
+
+#### Changed
+- Home now targets "inmobiliaria en Puebla": new title and description (ES and EN), H1 "Tu inmobiliaria en Puebla" / "Your real estate agency in Puebla", and a server-rendered text block with links to the main zone listings.
+
+#### Fixed
+- Old property URLs (`/es/properties/<id>`, `/en/properties/<city>/<id>` and the long legacy form) now 301 to the current property page; if the property no longer exists they 301 to its municipality listing or the general listing.
+- Spanish redirects from legacy property and filter URLs no longer produce a broken `/es/properties/opiedades/...` destination.
+
 ### 2026-11-26
 
 #### Fixed

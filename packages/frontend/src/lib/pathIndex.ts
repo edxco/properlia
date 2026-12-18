@@ -90,3 +90,7 @@ export const findState = (index: PathIndex, slug: string) => index.states.find((
 
 export const findCity = (index: PathIndex, stateId: string, slug: string) =>
   (index.citiesByState.get(stateId) ?? []).find((c) => matchesSlug(c, slug));
+
+/** City by slug across all states (legacy URLs carry the city without its state). */
+export const findCityBySlug = (index: PathIndex, slug: string) =>
+  [...index.citiesById.values()].find((c) => matchesSlug(c, slug));
